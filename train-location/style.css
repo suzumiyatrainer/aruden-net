@@ -357,21 +357,162 @@ body {
     white-space: nowrap;
 }
 
-/* 乗換案内グループ (停車種別バッジの右横) */
-.station-transfer-group {
-    display: inline-flex;
+/* 乗換案内ボタン・ポップアップ */
+.station-marker.transfer-open,
+.station-marker.transfer-open .station-id-box,
+.station-marker.transfer-open .station-stop-badges {
+    z-index: 400;
+}
+
+.station-transfer-wrapper {
+    position: relative;
+    display: flex;
+    flex-basis: 100%;
     align-items: center;
-    gap: 3px;
-    margin-left: 6px;
+    justify-content: flex-start;
+    margin-top: 4px;
     pointer-events: auto;
 }
 
-.transfer-label {
+.branch-station .station-transfer-wrapper {
+    justify-content: flex-end;
+}
+
+.transfer-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 28px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-align: left;
+    color: #1f2937;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.transfer-trigger-btn:hover,
+.station-transfer-wrapper.open .transfer-trigger-btn {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #ffffff;
+}
+
+.transfer-popup {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: var(--transfer-popup-width, 360px);
+    max-width: var(--transfer-popup-width, 360px);
+    padding: 14px 16px 16px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    z-index: 450;
+    text-align: left;
+    pointer-events: auto;
+}
+
+.station-transfer-wrapper.open .transfer-popup {
+    display: block;
+}
+
+.transfer-popup::before,
+.transfer-popup::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 28px;
+    transform: translateX(-50%);
+    border-style: solid;
+    pointer-events: none;
+}
+
+.transfer-popup::before {
+    border-width: 7px;
+    border-color: transparent transparent rgba(15, 23, 42, 0.16) transparent;
+}
+
+.transfer-popup::after {
+    border-width: 6px;
+    border-color: transparent transparent #ffffff transparent;
+}
+
+.branch-station .transfer-popup {
+    left: auto;
+    right: 0;
+}
+
+.branch-station .transfer-popup::before,
+.branch-station .transfer-popup::after {
+    left: auto;
+    right: 28px;
+    transform: translateX(50%);
+}
+
+.transfer-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.transfer-popup-title {
     color: var(--text-secondary);
-    font-size: 10px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 700;
     line-height: 1;
     white-space: nowrap;
+}
+
+.transfer-popup-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.transfer-popup-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.transfer-popup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.transfer-popup-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .transfer-badge {
@@ -379,36 +520,53 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 19px;
-    height: 20px;
-    border-radius: 2.5px;
+    width: 28px;
+    height: 30px;
+    border-radius: 4px;
     color: #ffffff;
     padding: 0;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     align-self: center;
     overflow: hidden;
     box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.transfer-badge.own-line {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2.5px solid var(--accent-color);
+    box-shadow: none;
+}
+
+.transfer-badge.own-line .transfer-prefix {
+    font-size: 10px;
+}
+
+.transfer-badge.own-line .transfer-number {
+    font-size: 12px;
 }
 
 .transfer-prefix {
-    font-size: 8px;
+    font-size: 11px;
     font-weight: 900;
     line-height: 1;
 }
 
 .transfer-number {
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1;
     font-family: 'JetBrains Mono', monospace;
 }
 
 .transfer-line-name {
-    color: var(--text-secondary);
-    font-size: 10px;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: break-word;
 }
 
 .station-sub-name-group {
@@ -1510,9 +1668,7 @@ body {
     }
 
     .transfer-line-name {
-        max-width: 140px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 13px;
     }
 
     .modal-content {

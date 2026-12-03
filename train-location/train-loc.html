@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>有田電鉄 運行モニター</title>
+    <title>有田電鉄線 リアルタイム走行位置</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="../favicon.ico">
 </head>
@@ -20,7 +20,7 @@
                             <path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
                         </svg>
                     </button>
-                    <h1>有田電鉄 運行モニター</h1>
+                    <h1>有田電鉄線 リアルタイム走行位置</h1>
                     <div class="line-selector-tabs">
                         <button class="line-tab active" data-line-id="AR">有田本線/新須賀浦線</button>
                         <button class="line-tab" data-line-id="AH">東島線</button>
@@ -68,7 +68,7 @@
                     <h2>乗務員メニュー</h2>
 
                     <div id="auth-initial">
-                        <input type="text" id="player-id-input" placeholder="Minecraft ID (UUID)" autocomplete="username" />
+                        <input type="text" id="player-id-input" placeholder="Minecraft ID (MCID)" autocomplete="username" />
                         <input type="password" id="password-input" placeholder="パスワード" autocomplete="current-password" />
                         <button id="btn-password-login" type="button">ログイン</button>
 
@@ -92,8 +92,8 @@
                     <!-- パスワード再設定（トークン送信＆認証）画面 -->
                     <div id="auth-forgot-pwd" style="display: none;">
                         <div id="forgot-step-request">
-                            <p>Minecraft ID (またはUUID) を入力してください。Minecraft内のチャットに認証トークンを送信します。</p>
-                            <input type="text" id="forgot-player-id-input" placeholder="Minecraft ID (UUID)" autocomplete="username" />
+                            <p>Minecraft ID (MCID) を入力してください。Minecraft内のチャットに認証トークンを送信します。</p>
+                            <input type="text" id="forgot-player-id-input" placeholder="Minecraft ID (MCID)" autocomplete="username" />
                             <button id="btn-send-reset-token" type="button">チャットにトークンを送信</button>
                         </div>
                         <div id="forgot-step-token" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,0.08);">
@@ -107,10 +107,13 @@
                     </div>
 
                     <div id="auth-set-password" style="display: none;">
-                        <p class="success">トークン認証成功</p>
-                        <p>次回以降のログイン用パスワードを設定してください。</p>
-                        <input type="password" id="new-password-input" placeholder="新しいパスワード" />
-                        <button id="btn-set-password">パスワード設定</button>
+                        <p id="set-password-heading" class="success">トークン認証成功</p>
+                        <p>次回以降のログイン用パスワードを設定してください（8文字以上）。</p>
+                        <input type="password" id="new-password-input" placeholder="新しいパスワード (8文字以上)" autocomplete="new-password" />
+                        <button id="btn-set-password" type="button">パスワード設定</button>
+                        <div id="set-password-back-wrap" class="auth-help-links" style="display: none;">
+                            <a href="#" id="link-back-from-set-pwd" class="auth-help-link">← 乗務員メニューに戻る</a>
+                        </div>
                     </div>
 
                     <div id="auth-success" style="display: none;">
@@ -121,7 +124,8 @@
                                 <span id="logged-in-player" class="player-name">---</span>
                             </div>
                         </div>
-                        <button id="btn-logout" class="secondary-btn">ログアウト</button>
+                        <button id="btn-open-set-password" type="button" style="margin-bottom: 10px;">パスワードを設定・変更</button>
+                        <button id="btn-logout" type="button" class="secondary-btn">ログアウト</button>
                     </div>
 
                     <p id="auth-error-msg" class="error-msg"></p>

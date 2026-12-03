@@ -148,20 +148,81 @@ function generateStopBadgesHTML(st) {
 
 function generateTransfersHTML(st) {
     if (!st || !st.transfers || !st.transfers.length) return '';
-    return st.transfers.map(tr => `
-        <div class="station-transfer-group">
-            <span class="transfer-label">乗換/Transfer：</span>
-            <div class="transfer-badge" style="background-color: ${tr.color || '#005bac'};">
-                <span class="transfer-prefix">${tr.prefix}</span>
-                <span class="transfer-number">${tr.number}</span>
+    const ownLineIds = new Set(ROUTE_DATA.lines.map(l => l.lineId));
+    const items = st.transfers.map(tr => {
+        const isOwnLine = Boolean(tr.prefix && ownLineIds.has(tr.prefix));
+        const badgeClass = isOwnLine ? 'transfer-badge own-line' : 'transfer-badge';
+        const badgeStyle = isOwnLine
+            ? `border-color: ${tr.color || '#28baa5'};`
+            : `background-color: ${tr.color || '#005bac'};`;
+        return `
+        <div class="transfer-popup-item">
+            <div class="${badgeClass}" style="${badgeStyle}">
+                <span class="transfer-prefix">${tr.prefix || ''}</span>
+                <span class="transfer-number">${tr.number || ''}</span>
             </div>
             <span class="transfer-line-name">${tr.lineName}</span>
         </div>
-    `).join('');
+    `;
+    }).join('');
+
+    return `
+        <div class="station-transfer-wrapper">
+            <button type="button" class="transfer-trigger-btn" aria-expanded="false">乗換/Transfers</button>
+            <div class="transfer-popup" role="dialog" aria-label="乗換案内">
+                <div class="transfer-popup-header">
+                    <span class="transfer-popup-title">乗換/Transfers</span>
+                    <button type="button" class="transfer-popup-close" aria-label="閉じる">&times;</button>
+                </div>
+                <div class="transfer-popup-list">
+                    ${items}
+                </div>
+            </div>
+        </div>
+    `;
 }
 
-// クリックで一部停車バッジの注意書きポップアップをトグル表示（ドラッグ干渉防止）
+function closeAllTransferPopups(exceptWrapper = null) {
+    document.querySelectorAll('.station-transfer-wrapper.open').forEach(wrapper => {
+        if (wrapper === exceptWrapper) return;
+        wrapper.classList.remove('open');
+        const btn = wrapper.querySelector('.transfer-trigger-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        const marker = wrapper.closest('.station-marker');
+        if (marker) marker.classList.remove('transfer-open');
+    });
+}
+
+// クリックで一部停車バッジの注意書きポップアップ・乗換ポップアップをトグル表示（ドラッグ干渉防止）
 document.addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('.transfer-popup-close');
+    if (closeBtn) {
+        e.stopPropagation();
+        closeAllTransferPopups();
+        return;
+    }
+
+    const transferBtn = e.target.closest('.transfer-trigger-btn');
+    if (transferBtn) {
+        e.stopPropagation();
+        const wrapper = transferBtn.closest('.station-transfer-wrapper');
+        const isOpen = wrapper.classList.contains('open');
+        closeAllTransferPopups(wrapper);
+        document.querySelectorAll('.stop-badge.partial-stop.active').forEach(b => b.classList.remove('active'));
+        wrapper.classList.toggle('open', !isOpen);
+        transferBtn.setAttribute('aria-expanded', String(!isOpen));
+        const marker = wrapper.closest('.station-marker');
+        if (marker) marker.classList.toggle('transfer-open', !isOpen);
+        return;
+    }
+
+    if (e.target.closest('.transfer-popup')) {
+        e.stopPropagation();
+        return;
+    }
+
+    closeAllTransferPopups();
+
     const badge = e.target.closest('.stop-badge.partial-stop');
     document.querySelectorAll('.stop-badge.partial-stop.active').forEach(b => {
         if (b !== badge) b.classList.remove('active');
@@ -173,9 +234,14 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('mousedown', (e) => {
-    const badge = e.target.closest('.stop-badge.partial-stop');
-    if (badge) {
+    if (e.target.closest('.stop-badge.partial-stop') || e.target.closest('.station-transfer-wrapper')) {
         e.stopPropagation();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeAllTransferPopups();
     }
 });
 
@@ -291,9 +357,25 @@ function init() {
     setupWebSocket();
     setupEventListeners();
 
-    // Auto populate saved ID
-    if (localStorage.getItem('aruden_player_id')) {
-        document.getElementById('player-id-input').value = localStorage.getItem('aruden_player_id');
+    // Auto populate saved MCID (migrate legacy UUID if stored)
+    const savedMcid = localStorage.getItem('aruden_player_mcid');
+    const savedLegacyId = localStorage.getItem('aruden_player_id');
+    const playerIdInput = document.getElementById('player-id-input');
+    if (playerIdInput) {
+        if (savedMcid) {
+            playerIdInput.value = savedMcid;
+        } else if (savedLegacyId) {
+            if (formatUUID(savedLegacyId)) {
+                fetchPlayerNameFromUUID(savedLegacyId).then(name => {
+                    if (name && !playerIdInput.value) {
+                        playerIdInput.value = name;
+                        localStorage.setItem('aruden_player_mcid', name);
+                    }
+                });
+            } else {
+                playerIdInput.value = savedLegacyId;
+            }
+        }
     }
 
     // Start periodic remote fetch
@@ -860,6 +942,8 @@ function renderStations() {
         const branchSubWidth = isMobile ? 136 : 230;
         const branchIdBoxLeft = isMobile ? (branchX + 166) : (branchX + 470);
 
+        const branchPopupWidth = Math.max(200, (branchIdBoxLeft + 44) - branchX - 24);
+
         const containerDiv = document.createElement('div');
         containerDiv.className = 'branch-bypass-group';
 
@@ -877,7 +961,7 @@ function renderStations() {
             <div class="station-node" style="left:${branchX}px; top:${nextYPos}px; border-color:${parentLineColor}; z-index:100; background-color:#ffffff;"></div>
 
             <!-- 新須賀浦 (AR61) マーカ -->
-            <div class="station-marker branch-station" style="top:${branchYPos}px;">
+            <div class="station-marker branch-station" style="top:${branchYPos}px; --transfer-popup-width:${branchPopupWidth}px;">
                 <div class="station-connector" style="left:${branchX}px; width:${branchConnectorWidth}px; background-color:${parentLineColor}; top:6px; z-index:0;"></div>
                 <div class="station-node" style="left:${branchX}px; top:0; border-color:${parentLineColor}"></div>
                 <div class="station-name-main-group" style="left:${branchLabelLeft}px">
@@ -935,6 +1019,8 @@ function renderStations() {
             const targetX = isExtended ? (nodeLeft + branchOffset) : nodeLeft;
             const connectorWidth = targetX - (labelLeft + textOffset);
             const idBoxLeft = labelLeft;
+            const transferPopupWidth = Math.max(200, nodeLeft - idBoxLeft - 24);
+            stDiv.style.setProperty('--transfer-popup-width', `${transferPopupWidth}px`);
 
             stDiv.innerHTML = `
                 <div class="station-id-box" style="left:${idBoxLeft}px; border-color:${line.color}">
@@ -1148,56 +1234,171 @@ async function fetchPlayerNameFromUUID(uuid) {
     return null;
 }
 
+function formatUUID(raw) {
+    if (!raw) return null;
+    const clean = String(raw).trim().replace(/-/g, '').toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(clean)) return null;
+    return `${clean.slice(0, 8)}-${clean.slice(8, 12)}-${clean.slice(12, 16)}-${clean.slice(16, 20)}-${clean.slice(20)}`;
+}
+
+/**
+ * Resolve Minecraft UUID from MCID (username).
+ * If input is already a UUID, returns it directly.
+ */
+async function resolvePlayerFromMCID(input) {
+    const trimmed = String(input || '').trim();
+    if (!trimmed) return null;
+
+    const existingUuid = formatUUID(trimmed);
+    if (existingUuid) {
+        const cachedName = localStorage.getItem(`aruden_name_${existingUuid}`);
+        return { uuid: existingUuid, name: cachedName || null };
+    }
+
+    const cacheKey = `aruden_uuid_${trimmed.toLowerCase()}`;
+    const cachedUuid = localStorage.getItem(cacheKey);
+    if (cachedUuid) {
+        const formatted = formatUUID(cachedUuid);
+        if (formatted) {
+            const cachedName = localStorage.getItem(`aruden_name_${formatted}`) || trimmed;
+            return { uuid: formatted, name: cachedName };
+        }
+    }
+
+    // 1) PlayerDB API (CORS-friendly)
+    try {
+        const resp = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(trimmed)}`);
+        if (resp.ok) {
+            const json = await resp.json();
+            const uuid = formatUUID(json?.data?.player?.id || json?.data?.player?.raw_id);
+            const name = json?.data?.player?.username || trimmed;
+            if (uuid) {
+                localStorage.setItem(cacheKey, uuid);
+                localStorage.setItem(`aruden_name_${uuid}`, name);
+                return { uuid, name };
+            }
+        }
+    } catch (e) {
+        console.warn('PlayerDB lookup failed:', e);
+    }
+
+    // 2) Ashcon API (CORS-friendly)
+    try {
+        const resp = await fetch(`https://api.ashcon.app/mojang/v2/user/${encodeURIComponent(trimmed)}`);
+        if (resp.ok) {
+            const json = await resp.json();
+            const uuid = formatUUID(json?.uuid);
+            const name = json?.username || trimmed;
+            if (uuid) {
+                localStorage.setItem(cacheKey, uuid);
+                localStorage.setItem(`aruden_name_${uuid}`, name);
+                return { uuid, name };
+            }
+        }
+    } catch (e) {
+        console.warn('Ashcon lookup failed:', e);
+    }
+
+    // 3) Mojang API via CORS proxy
+    try {
+        const mojangUrl = `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(trimmed)}`;
+        const resp = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(mojangUrl)}`);
+        if (resp.ok) {
+            const json = await resp.json();
+            const uuid = formatUUID(json?.id);
+            const name = json?.name || trimmed;
+            if (uuid) {
+                localStorage.setItem(cacheKey, uuid);
+                localStorage.setItem(`aruden_name_${uuid}`, name);
+                return { uuid, name };
+            }
+        }
+    } catch (e) {
+        console.warn('Mojang MCID lookup (via proxy) failed:', e);
+    }
+
+    return null;
+}
+
 function handleAuthResponse(data) {
     console.log('🔐 handleAuthResponse:', data);
     if (data.status === 'error' || data.error) {
         const errMsg = data.message || data.error || '認証に失敗しました。';
-        currentPlayerData = null;
-        localStorage.removeItem('aruden_player_id');
-        sessionStorage.removeItem('aruden_session_id');
-        sessionStorage.removeItem('aruden_session_pwd');
+        const isAlreadyLoggedIn = currentPlayerData &&
+            (currentPlayerData.status === 'authenticated' || currentPlayerData.status === 'password_set' || currentPlayerData.status === 'password_required');
+        if (!isAlreadyLoggedIn) {
+            currentPlayerData = null;
+            localStorage.removeItem('aruden_player_id');
+            sessionStorage.removeItem('aruden_session_id');
+            sessionStorage.removeItem('aruden_session_pwd');
+        }
         showAuthError(errMsg);
         return;
     }
 
+    const prevData = currentPlayerData || {};
+    const resolvedUuid = data.uuid || prevData.uuid || null;
+    const resolvedPlayerId = data.playerId || prevData.playerId || resolvedUuid || null;
+    const isRawUuidName = data.name && Boolean(formatUUID(data.name));
+    const resolvedName = (data.name && data.name !== 'Unknown' && !isRawUuidName)
+        ? data.name
+        : (prevData.name || data.name || null);
+
     currentPlayerData = {
-        uuid: data.uuid,
-        name: data.name,
-        playerId: data.playerId,
+        uuid: resolvedUuid,
+        name: resolvedName,
+        playerId: resolvedPlayerId,
         status: data.status
     };
 
-    if (data.playerId) {
-        localStorage.setItem('aruden_player_id', data.playerId);
+    if (resolvedPlayerId) {
+        localStorage.setItem('aruden_player_id', resolvedPlayerId);
+    }
+    if (resolvedName && resolvedName !== 'Unknown' && !formatUUID(resolvedName)) {
+        localStorage.setItem('aruden_player_mcid', resolvedName);
+        if (resolvedUuid) {
+            localStorage.setItem(`aruden_uuid_${resolvedName.toLowerCase()}`, resolvedUuid);
+            localStorage.setItem(`aruden_name_${resolvedUuid}`, resolvedName);
+        }
     }
 
     // If successfully authenticated, store for session persistence
     if (data.status === 'authenticated' || data.status === 'password_set') {
-        const pwd = document.getElementById('password-input').value ||
-            document.getElementById('new-password-input').value ||
+        const pwd = document.getElementById('new-password-input').value ||
+            document.getElementById('password-input').value ||
             sessionStorage.getItem('aruden_session_pwd');
 
-        if (pwd && data.playerId) {
-            sessionStorage.setItem('aruden_session_id', data.playerId);
+        if (pwd && resolvedPlayerId) {
+            sessionStorage.setItem('aruden_session_id', resolvedPlayerId);
             sessionStorage.setItem('aruden_session_pwd', pwd);
+        }
+        if (data.status === 'password_set') {
+            document.getElementById('new-password-input').value = '';
         }
     }
 
     showAuthError('');
 
     if (data.status === 'password_required') {
-        showAuthSubView('set-password');
+        showAuthSubView('set-password', { fromSuccess: false });
     } else if (data.status === 'authenticated' || data.status === 'password_set') {
+        const finishUpdate = () => {
+            checkAuthStatus();
+            if (data.status === 'password_set') {
+                showAuthSuccess('パスワードを設定しました。');
+            }
+        };
         // If name is missing/Unknown, try to resolve it from UUID before updating UI
-        if ((!data.name || data.name === 'Unknown') && data.uuid) {
-            fetchPlayerNameFromUUID(data.uuid).then(resolvedName => {
-                if (resolvedName && currentPlayerData) {
-                    currentPlayerData.name = resolvedName;
+        if ((!currentPlayerData.name || currentPlayerData.name === 'Unknown' || formatUUID(currentPlayerData.name)) && currentPlayerData.uuid) {
+            fetchPlayerNameFromUUID(currentPlayerData.uuid).then(name => {
+                if (name && currentPlayerData) {
+                    currentPlayerData.name = name;
+                    localStorage.setItem('aruden_player_mcid', name);
                 }
-                checkAuthStatus();
+                finishUpdate();
             });
         } else {
-            checkAuthStatus();
+            finishUpdate();
         }
     } else if (data.message) {
         showAuthSuccess(data.message);
@@ -1664,7 +1865,7 @@ function showAuthSuccess(msg) {
     authError.textContent = msg;
 }
 
-function showAuthSubView(viewName) {
+function showAuthSubView(viewName, options = {}) {
     showAuthError('');
     const initialEl = document.getElementById('auth-initial');
     const firstTimeEl = document.getElementById('auth-first-time');
@@ -1677,6 +1878,17 @@ function showAuthSubView(viewName) {
     if (forgotPwdEl) forgotPwdEl.style.display = viewName === 'forgot-pwd' ? 'block' : 'none';
     if (setPwdEl) setPwdEl.style.display = viewName === 'set-password' ? 'block' : 'none';
     if (successEl) successEl.style.display = viewName === 'success' ? 'block' : 'none';
+
+    if (viewName === 'set-password') {
+        const headingEl = document.getElementById('set-password-heading');
+        const backWrap = document.getElementById('set-password-back-wrap');
+        if (headingEl) {
+            headingEl.textContent = options.fromSuccess ? 'パスワード設定・変更' : 'トークン認証成功';
+        }
+        if (backWrap) {
+            backWrap.style.display = options.fromSuccess ? 'flex' : 'none';
+        }
+    }
 
     if (viewName === 'forgot-pwd') {
         const mainId = document.getElementById('player-id-input')?.value?.trim();
@@ -1766,51 +1978,78 @@ function handleForgotTokenLogin() {
     }
 }
 
-function handleSendResetToken() {
-    const playerId = document.getElementById('forgot-player-id-input')?.value?.trim();
-    if (!playerId) {
-        showAuthError('Minecraft ID (またはUUID) を入力してください。');
+async function handleSendResetToken() {
+    const input = document.getElementById('forgot-player-id-input')?.value?.trim();
+    if (!input) {
+        showAuthError('Minecraft ID (MCID) を入力してください。');
         return;
     }
-    if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ action: 'request_reset_token', playerId }));
-        showAuthSuccess('Minecraftのチャットへ認証トークンの送信をリクエストしました。届いたトークンを下の欄に入力してください。');
-    } else {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
         showAuthError('サーバーに接続されていません。');
+        return;
     }
+    showAuthSuccess('MCIDを確認中...');
+    const resolved = await resolvePlayerFromMCID(input);
+    const targetPlayerId = resolved?.uuid || input;
+    ws.send(JSON.stringify({
+        action: 'request_reset_token',
+        playerId: targetPlayerId,
+        name: resolved?.name || input
+    }));
+    showAuthSuccess('Minecraftのチャットへ認証トークンの送信をリクエストしました。届いたトークンを下の欄に入力してください。');
 }
 
-function handlePasswordLogin() {
-    const playerId = document.getElementById('player-id-input').value.trim();
+async function handlePasswordLogin() {
+    const input = document.getElementById('player-id-input').value.trim();
     const pwd = document.getElementById('password-input').value;
-    if (!playerId || !pwd) {
-        showAuthError('IDとパスワードを入力してください。');
+    if (!input || !pwd) {
+        showAuthError('Minecraft ID (MCID) とパスワードを入力してください。');
         return;
     }
-    if (ws && ws.readyState === WebSocket.OPEN) {
-        showAuthError('');
-        ws.send(JSON.stringify({ action: 'auth_login', playerId, password: pwd }));
-    } else {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
         showAuthError('サーバーに接続されていません。');
+        return;
     }
+    showAuthSuccess('ログイン中...');
+    const resolved = await resolvePlayerFromMCID(input);
+    const targetPlayerId = resolved?.uuid || input;
+    if (resolved?.name) {
+        localStorage.setItem('aruden_player_mcid', resolved.name);
+    } else if (!formatUUID(input)) {
+        localStorage.setItem('aruden_player_mcid', input);
+    }
+    ws.send(JSON.stringify({
+        action: 'auth_login',
+        playerId: targetPlayerId,
+        name: resolved?.name || (!formatUUID(input) ? input : undefined),
+        password: pwd
+    }));
 }
 
 function handleSetPassword() {
     const pwd = document.getElementById('new-password-input').value;
-    if (pwd.length >= 8 && ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({
-            action: 'set_password',
-            password: pwd,
-            name: currentPlayerData ? currentPlayerData.name : 'Unknown'
-        }));
-    } else {
+    if (pwd.length < 8) {
         showAuthError('パスワードは8文字以上必要です。');
+        return;
     }
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        showAuthError('サーバーに接続されていません。');
+        return;
+    }
+    showAuthSuccess('パスワードを設定中...');
+    ws.send(JSON.stringify({
+        action: 'set_password',
+        password: pwd,
+        playerId: currentPlayerData?.playerId || currentPlayerData?.uuid || undefined,
+        uuid: currentPlayerData?.uuid || undefined,
+        name: currentPlayerData?.name || localStorage.getItem('aruden_player_mcid') || 'Unknown'
+    }));
 }
 
 function handleLogout() {
     currentPlayerData = null;
     localStorage.removeItem('aruden_player_id');
+    localStorage.removeItem('aruden_player_mcid');
     sessionStorage.removeItem('aruden_session_id');
     sessionStorage.removeItem('aruden_session_pwd');
     checkAuthStatus();
@@ -1843,6 +2082,14 @@ function setupEventListeners() {
     document.getElementById('btn-token-login').addEventListener('click', handleTokenLogin);
     document.getElementById('btn-password-login').addEventListener('click', handlePasswordLogin);
     document.getElementById('btn-set-password').addEventListener('click', handleSetPassword);
+    document.getElementById('btn-open-set-password')?.addEventListener('click', () => {
+        document.getElementById('new-password-input').value = '';
+        showAuthSubView('set-password', { fromSuccess: true });
+    });
+    document.getElementById('link-back-from-set-pwd')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        showAuthSubView('success');
+    });
     document.getElementById('btn-logout').addEventListener('click', handleLogout);
 
     document.getElementById('btn-send-reset-token')?.addEventListener('click', handleSendResetToken);

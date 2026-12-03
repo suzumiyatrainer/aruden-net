@@ -21,32 +21,120 @@ export const ROUTE_DATA = {
             trackBgColor: '#bfe4eb',
             trackCenter: 960,
             stations: [
-                withCoords('AR01', { name: '有田', en: 'Aruda', zh: '有田', ko: '알다', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1 }),
-                withCoords('AR02', { name: '有田新都心', en: 'Aruda-Shintoshin', zh: '有田新都心', ko: '알다신토신', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1 }),
-                withCoords('AR03', { name: '向日町', en: 'Mukaimachi', zh: '向日町', ko: '무코마치', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1 }),
-                withCoords('AR04', { name: '深目白宮', en: 'Fukame-Shiromiya', zh: '深目白宫', ko: '후카메시로미야', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1 }),
-                withCoords('AR05', { name: '有電高柳', en: 'Arden-Takayanagi', zh: '有电高柳', ko: '알덴타카야나기', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1 }),
-                withCoords('AR06', { name: '有田紗川', en: 'Aruda-Sagawa', zh: '有田纱川', ko: '알다사카와', lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR07', { name: '蹄光寺坂', en: 'Teikōjizaka', zh: '蹄光寺坂', ko: '테이코지자카', lo: 0, ne: 0, se: 2, co: 0, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR08', { name: '飛龍原', en: 'Hiryūbara', zh: '飞龙原', ko: '히류바라', lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR09', { name: '本涼瀬', en: 'Hon-Suzuse', zh: '本凉濑', ko: '혼스즈세', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1 }),
-                withCoords('AR10', { name: '西涼瀬', en: 'Nishi-Suzuse', zh: '西凉濑', ko: '니시스즈세', lo: 0, ne: 1, se: 0, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR11', { name: '光差学園前', en: 'Hikasashi-Gakuenmae', zh: '光差学园前', ko: '히카사시학원앞', lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR12', { name: '高馬ノ宮', en: 'Takamanomiya', zh: '高马之宫', ko: '타카마노미야', lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR13', { name: '土手口', en: 'Doteguchi', zh: '土手口', ko: '도테구치', lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR14', { name: '十全', en: 'Jūzen', zh: '十全', ko: '쥬젠', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1 }),
-                withCoords('AR15', { name: '小栗坂', en: 'Ogurizaka', zh: '小栗坂', ko: '오구리자카', lo: 0, ne: 0, se: 2, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR16', { name: '有電会沢', en: 'Arden-Aizawa', zh: '有电会泽', ko: '알덴아이자와', lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR17', { name: '中藤井', en: 'Naka-Fujii', zh: '中藤井', ko: '나카후지이', lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR18', { name: '八重川', en: 'Yaegawa', zh: '八重川', ko: '야에가와', lo: 0, ne: 1, se: 1, co: 0, ra: 1, sp: 1, le: -1 }),
-                withCoords('AR19', { name: '北八重', en: 'Kita-Yae', zh: '北八重', ko: '키타야에', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1 }),
-                withCoords('AR20', { name: '須賀浦', en: 'Sugaura', zh: '须贺浦', ko: '스가우라', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0, transfers: [{ prefix: 'K', number: '16', lineName: 'KR線/KR Lines', color: '#0088ffff' }] }),
-                withCoords('AR21', { name: '有電内浦', en: 'Arden-Uchiura', zh: '有电内浦', ko: '알덴우치우라', lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: 1, transfers: [{ prefix: 'K', number: '17', lineName: 'KR島浜線(内浦駅)/KR-Tohin Line(Uchiura Sta.)', color: '#0088ffff' }] }),
-                withCoords('AR22', { name: '想掛', en: 'Omoikake', zh: '想挂', ko: '오모이카케', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: 1 }),
-                withCoords('AR23', { name: '東想掛', en: 'Higashi-Omoikake', zh: '东想挂', ko: '히가시오모이카케', lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: 1 }),
-                withCoords('AR24', { name: '有電美山', en: 'Aruden-Miyama', zh: '有电美山', ko: '알덴미야마', lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: 1 }),
-                withCoords('AR25', { name: '桜地メジロの森', en: 'Sakuraji-Mejironomori', zh: '樱地繡眼鳥之森', ko: '사쿠라지 동박새의 숲', lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: 1 }),
-                withCoords('AR26', { name: '桜地', en: 'Sakuraji', zh: '樱地', ko: '사쿠라지', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0, junction: 'AH03' }),
+                withCoords('AR01', {
+                    name: '有田', en: 'Aruda', zh: '有田', ko: '알다',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1,
+                    transfers: [{ prefix: '', number: '', lineName: 'KR有東本線/KR-Yutō Line', color: '#0088ffff' }]
+                }),
+                withCoords('AR02', {
+                    name: '有田新都心', en: 'Aruda-Shintoshin', zh: '有田新都心', ko: '알다신토신',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1
+                }),
+                withCoords('AR03', {
+                    name: '向日町', en: 'Mukaimachi', zh: '向日町', ko: '무코마치',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1
+                }),
+                withCoords('AR04', {
+                    name: '深目白宮', en: 'Fukame-Shiromiya', zh: '深目白宫', ko: '후카메시로미야',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1
+                }),
+                withCoords('AR05', {
+                    name: '有電高柳', en: 'Arden-Takayanagi', zh: '有电高柳', ko: '알덴타카야나기',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1
+                }),
+                withCoords('AR06', {
+                    name: '有田紗川', en: 'Aruda-Sagawa', zh: '有田纱川', ko: '알다사카와',
+                    lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR07', {
+                    name: '蹄光寺坂', en: 'Teikōjizaka', zh: '蹄光寺坂', ko: '테이코지자카',
+                    lo: 0, ne: 0, se: 2, co: 0, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR08', {
+                    name: '飛龍原', en: 'Hiryūbara', zh: '飞龙原', ko: '히류바라',
+                    lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR09', {
+                    name: '本涼瀬', en: 'Hon-Suzuse', zh: '本凉濑', ko: '혼스즈세',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1
+                }),
+                withCoords('AR10', {
+                    name: '西涼瀬', en: 'Nishi-Suzuse', zh: '西凉濑', ko: '니시스즈세',
+                    lo: 0, ne: 1, se: 0, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR11', {
+                    name: '光差学園前', en: 'Hikasashi-Gakuenmae', zh: '光差学园前', ko: '히카사시학원앞',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR12', {
+                    name: '高馬ノ宮', en: 'Takamanomiya', zh: '高马之宫', ko: '타카마노미야',
+                    lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR13', {
+                    name: '土手口', en: 'Doteguchi', zh: '土手口', ko: '도테구치',
+                    lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR14', {
+                    name: '十全', en: 'Jūzen', zh: '十全', ko: '쥬젠',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1
+                }),
+                withCoords('AR15', {
+                    name: '小栗坂', en: 'Ogurizaka', zh: '小栗坂', ko: '오구리자카',
+                    lo: 0, ne: 0, se: 2, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR16', {
+                    name: '有電会沢', en: 'Arden-Aizawa', zh: '有电会泽', ko: '알덴아이자와',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR17', {
+                    name: '中藤井', en: 'Naka-Fujii', zh: '中藤井', ko: '나카후지이',
+                    lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR18', {
+                    name: '八重川', en: 'Yaegawa', zh: '八重川', ko: '야에가와',
+                    lo: 0, ne: 1, se: 1, co: 0, ra: 1, sp: 1, le: -1
+                }),
+                withCoords('AR19', {
+                    name: '北八重', en: 'Kita-Yae', zh: '北八重', ko: '키타야에',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: -1
+                }),
+                withCoords('AR20', {
+                    name: '須賀浦', en: 'Sugaura', zh: '须贺浦', ko: '스가우라',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0,
+                    transfers: [{ prefix: 'K', number: '16', lineName: 'KR線/KR Lines', color: '#0088ffff' }]
+                }),
+                withCoords('AR21', {
+                    name: '有電内浦', en: 'Arden-Uchiura', zh: '有电内浦', ko: '알덴우치우라',
+                    lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: 1,
+                    transfers: [{ prefix: 'K', number: '17', lineName: 'KR島浜線/KR-Tohin Line', color: '#0088ffff' }]
+                }),
+                withCoords('AR22', {
+                    name: '想掛', en: 'Omoikake', zh: '想挂', ko: '오모이카케',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 1, le: 1,
+                    transfers: [{ prefix: '', number: '', lineName: 'KR有東本線/KR-Yutō Line', color: '#0088ffff' }]
+                }),
+                withCoords('AR23', {
+                    name: '東想掛', en: 'Higashi-Omoikake', zh: '东想挂', ko: '히가시오모이카케',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AR24', {
+                    name: '有電美山', en: 'Aruden-Miyama', zh: '有电美山', ko: '알덴미야마',
+                    lo: 0, ne: 0, se: 1, co: 1, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AR25', {
+                    name: '桜地メジロの森', en: 'Sakuraji-Mejironomori', zh: '樱地繡眼鳥之森', ko: '사쿠라지 동박새의 숲',
+                    lo: 0, ne: 1, se: 1, co: 1, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AR26', {
+                    name: '桜地', en: 'Sakuraji', zh: '樱地', ko: '사쿠라지',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0,
+                    junction: 'AH03',
+                    transfers: [
+                        { prefix: 'AH', number: '03', lineName: '東島線/Higashijima Line', color: '#49ce8f' },
+                        { prefix: 'M', number: '29', lineName: '三川電鉄桜地線/Mikawa-Railway Sakuraji Line', color: 'rgb(63, 26, 31)' },
+                        { prefix: '', number: '', lineName: 'KR有東本線/KR-Yutō Line', color: '#0088ffff' }
+                    ]
+                }),
             ]
         },
         {
@@ -57,15 +145,57 @@ export const ROUTE_DATA = {
             trackCenter: 1360,
             junctionOffset: 23,
             stations: [
-                withCoords('AH01', { name: '高見浜', en: 'Takamihama', zh: '高见滨', ko: '타카미하마', lo: 0, ne: -1, se: -1, co: -1, ra: -1, sp: -1, le: -1 }),
-                withCoords('AH02', { name: '東桜地', en: 'Higashi-Sakuraji', zh: '东樱地', ko: '히가시사쿠라지', lo: 0, ne: -1, se: -1, co: -1, ra: -1, sp: -1, le: -1 }),
-                withCoords('AH03', { name: '桜地', en: 'Sakuraji', zh: '樱地', ko: '사쿠라지', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0, junction: 'AR26' }),
-                withCoords('AH04', { name: '本広岡', en: 'Homhirōka', zh: '本广冈', ko: '혼히로오카', lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1 }),
-                withCoords('AH05', { name: '芝向', en: 'Shibanomukō', zh: '芝向', ko: '시바무카이', lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1 }),
-                withCoords('AH06', { name: '東島栄町', en: 'Higashijima-Sakaemachi', zh: '东岛荣町', ko: '히가시지마사카에마치', lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1 }),
-                withCoords('AH07', { name: '東島', en: 'Higashijima', zh: '东岛', ko: '히가시지마', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0 }),
-                withCoords('AH08', { name: '東島河原', en: 'Higashijima-Gawara', zh: '东岛河岸', ko: '히가시지마카와라', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1 }),
-                withCoords('AH09', { name: '北河原', en: 'Kitagawara', zh: '北河岸', ko: '키타가와라', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1 }),
+                withCoords('AH01', {
+                    name: '高見浜', en: 'Takamihama', zh: '高见滨', ko: '타카미하마',
+                    lo: 0, ne: -1, se: -1, co: -1, ra: -1, sp: -1, le: -1
+                }),
+                withCoords('AH02', {
+                    name: '東桜地', en: 'Higashi-Sakuraji', zh: '东樱地', ko: '히가시사쿠라지',
+                    lo: 0, ne: -1, se: -1, co: -1, ra: -1, sp: -1, le: -1
+                }),
+                withCoords('AH03', {
+                    name: '桜地', en: 'Sakuraji', zh: '樱地', ko: '사쿠라지',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0,
+                    junction: 'AR26',
+                    transfers: [
+                        { prefix: 'AR', number: '26', lineName: '有田本線/Aruda Line', color: '#28baa5' },
+                        { prefix: 'M', number: '29', lineName: '三川電鉄桜地線/Mikawa-Railway Sakuraji Line', color: 'rgb(63, 26, 31)' },
+                        { prefix: '', number: '', lineName: 'KR有東本線/KR-Yutō Line', color: '#0088ffff' }
+                    ]
+                }),
+                withCoords('AH04', {
+                    name: '本広岡', en: 'Homhirōka', zh: '本广冈', ko: '혼히로오카',
+                    lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AH05', {
+                    name: '芝向', en: 'Shibanomukō', zh: '芝向', ko: '시바무카이',
+                    lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AH06', {
+                    name: '東島栄町', en: 'Higashijima-Sakaemachi', zh: '东岛荣町', ko: '히가시지마사카에마치',
+                    lo: 0, ne: 0, se: 0, co: 1, ra: 1, sp: 1, le: 1
+                }),
+                withCoords('AH07', {
+                    name: '東島', en: 'Higashijima', zh: '东岛', ko: '히가시지마',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0,
+                    transfers: [
+                        { prefix: '', number: '', lineName: 'KR七日市線/KR-Nanokaichi Line', color: '#0088ffff' },
+                        { prefix: '', number: '', lineName: '埼水電鉄線/Saisui-Railway Lines', color: 'rgb(172, 221, 39)' },
+                        { prefix: '', number: '', lineName: '美菜丘特急/Minaoka-Ltd.Exp. train', color: 'rgb(177, 32, 99)' }
+                    ]
+                }),
+                withCoords('AH08', {
+                    name: '東島河原', en: 'Higashijima-Gawara', zh: '东岛河岸', ko: '히가시지마카와라',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1,
+                    transfers: [
+                        { prefix: '', number: '', lineName: 'KR七日市線/KR-Nanokaichi Line', color: '#0088ffff' },
+                        { prefix: '', number: '', lineName: '美菜丘急行電鉄線/Minaoka-Express Line', color: 'rgb(177, 32, 99)' }
+                    ]
+                }),
+                withCoords('AH09', {
+                    name: '北河原', en: 'Kitagawara', zh: '北河岸', ko: '키타가와라',
+                    lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: -1
+                }),
             ]
         }
     ],
@@ -76,7 +206,11 @@ export const ROUTE_DATA = {
             color: '#28baa5',
             parentLine: 'AR',
             parentStationId: 'AR19',
-            station: withCoords('AR61', { name: '新須賀浦', en: 'Shin-Sugaura', zh: '新须贺浦', ko: '신스가우라', lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0 })
+            station: withCoords('AR61', {
+                name: '新須賀浦', en: 'Shin-Sugaura', zh: '新须贺浦', ko: '신스가우라',
+                lo: 0, ne: 0, se: 0, co: 0, ra: 0, sp: 0, le: 0,
+                transfers: [{ prefix: '', number: '', lineName: '京北鉄道線/Kyōhoku-Railway Line', color: 'rgb(0, 162, 255)' }]
+            })
         }
     ]
 };
@@ -212,17 +346,17 @@ export function evaluatePosition(x, y, z, prevStationId = null, destStationId = 
             const projectedY = prevSt.y + (destSt.y - prevSt.y) * progress;
             if (Math.hypot(x - projectedX, z - projectedZ) <= TRACK_CORRIDOR_RADIUS &&
                 Math.abs(y - projectedY) <= TRACK_Y_TOLERANCE) {
-            // 画面上の位置
-            const visualProgress = prevSt.visualIndex + (destSt.visualIndex - prevSt.visualIndex) * progress;
-            return {
-                type: 'transit',
-                fromStationId: prevStationId,
-                toStationId: destStationId,
-                progress: visualProgress,
-                trackCenter: prevSt.trackCenter,
-                direction: direction > 0 ? 'down' : 'up',
-                segment: `${prevSt.name} 〜 ${destSt.name}`
-            };
+                // 画面上の位置
+                const visualProgress = prevSt.visualIndex + (destSt.visualIndex - prevSt.visualIndex) * progress;
+                return {
+                    type: 'transit',
+                    fromStationId: prevStationId,
+                    toStationId: destStationId,
+                    progress: visualProgress,
+                    trackCenter: prevSt.trackCenter,
+                    direction: direction > 0 ? 'down' : 'up',
+                    segment: `${prevSt.name} 〜 ${destSt.name}`
+                };
             }
         }
     }
