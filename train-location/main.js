@@ -2046,7 +2046,18 @@ function handleSetPassword() {
     }));
 }
 
+function isLoggedIn() {
+    return Boolean(
+        currentPlayerData &&
+        (currentPlayerData.status === 'authenticated' || currentPlayerData.status === 'password_set')
+    );
+}
+
 function handleLogout() {
+    if (assistPiPWindow && !assistPiPWindow.closed) {
+        assistPiPWindow.close();
+        assistPiPWindow = null;
+    }
     currentPlayerData = null;
     localStorage.removeItem('aruden_player_id');
     localStorage.removeItem('aruden_player_mcid');
@@ -2077,11 +2088,14 @@ function setupEventListeners() {
         if (event.target === trainDetailModal) closeTrainDetail();
     });
 
-    document.getElementById('menu-toggle').addEventListener('click', toggleAssistPiP);
-
     document.getElementById('btn-token-login').addEventListener('click', handleTokenLogin);
     document.getElementById('btn-password-login').addEventListener('click', handlePasswordLogin);
     document.getElementById('btn-set-password').addEventListener('click', handleSetPassword);
+    document.getElementById('btn-open-driver-assist')?.addEventListener('click', () => {
+        if (!isLoggedIn()) return;
+        document.getElementById('login-modal').style.display = 'none';
+        toggleAssistPiP();
+    });
     document.getElementById('btn-open-set-password')?.addEventListener('click', () => {
         document.getElementById('new-password-input').value = '';
         showAuthSubView('set-password', { fromSuccess: true });
@@ -2177,6 +2191,11 @@ function setupEventListeners() {
  * Document Picture-in-Picture Logic
  */
 async function toggleAssistPiP() {
+    if (!isLoggedIn()) {
+        showAuthError('運転支援メニューを利用するにはログインしてください。');
+        return;
+    }
+
     if (assistPiPWindow && !assistPiPWindow.closed) {
         assistPiPWindow.close();
         assistPiPWindow = null;
