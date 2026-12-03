@@ -122,6 +122,10 @@ let wsHeartbeatTimer = null;
 let currentAuthStatus = 'offline'; // offline, password_required, authenticated
 let currentPlayerData = null;
 let assistPiPWindow = null;
+let lastDriverAssistAt = 0;
+let lastDriverAssistData = null;
+let hudRidingCheckTimer = null;
+const HUD_STALE_MS = 8000;
 let remoteFormations = [];
 let activeTrainFormationId = null;
 let trackedTrainFormationId = null;
@@ -1811,6 +1815,13 @@ function renderTrains(formations) {
 }
 
 function handleDriverAssist(data) {
+    if (data.riding === false || data.inTrain === false || data.status === 'not_riding') {
+        lastDriverAssistAt = 0;
+        lastDriverAssistData = null;
+        setHUDNotRiding();
+        return;
+    }
+
     const company = getTrainCompany(data.trainNumber, data.modelName);
     let szType = data.szType || 0;
     let szDist = data.szDist || 0;
@@ -2054,10 +2065,16 @@ function isLoggedIn() {
 }
 
 function handleLogout() {
+    if (hudRidingCheckTimer !== null) {
+        clearInterval(hudRidingCheckTimer);
+        hudRidingCheckTimer = null;
+    }
     if (assistPiPWindow && !assistPiPWindow.closed) {
         assistPiPWindow.close();
         assistPiPWindow = null;
     }
+    lastDriverAssistAt = 0;
+    lastDriverAssistData = null;
     currentPlayerData = null;
     localStorage.removeItem('aruden_player_id');
     localStorage.removeItem('aruden_player_mcid');
@@ -2242,25 +2259,67 @@ async function toggleAssistPiP() {
     assistPiPWindow.document.body.innerHTML = `
         <div id="hud-content">
             <h3 style="font-size: 14px; color: #28baa5; margin-bottom: 10px;">運転支援 HUD</h3>
-            <div class="hud-data-row"><span>速度</span><span id="hud-speed" class="hud-value">0 km/h</span></div>
-            <div class="hud-data-row"><span>ノッチ</span><span id="hud-notch" class="hud-value">N</span></div>
-            <div class="hud-data-row"><span>信号</span><span id="hud-signal" class="hud-value">---</span></div>
-            <div class="hud-data-row"><span>列車番号</span><span id="hud-train-number" class="hud-value">---</span></div>
-            <div class="hud-data-row"><span>種別</span><span id="hud-type" class="hud-value">---</span></div>
-            <div class="hud-data-row"><span>行先</span><span id="hud-dest" class="hud-value">---</span></div>
+            <div id="hud-not-riding" class="hud-not-riding" style="display: none;">列車に乗ってません</div>
+            <div id="hud-data-rows">
+                <div class="hud-data-row"><span>速度</span><span id="hud-speed" class="hud-value">0 km/h</span></div>
+                <div class="hud-data-row"><span>ノッチ</span><span id="hud-notch" class="hud-value">N</span></div>
+                <div class="hud-data-row"><span>信号</span><span id="hud-signal" class="hud-value">---</span></div>
+                <div class="hud-data-row"><span>列車番号</span><span id="hud-train-number" class="hud-value">---</span></div>
+                <div class="hud-data-row"><span>種別</span><span id="hud-type" class="hud-value">---</span></div>
+                <div class="hud-data-row"><span>行先</span><span id="hud-dest" class="hud-value">---</span></div>
+            </div>
         </div>
     `;
 
+    if (lastDriverAssistData && (Date.now() - lastDriverAssistAt) <= HUD_STALE_MS) {
+        updateHUD(lastDriverAssistData);
+    } else {
+        setHUDNotRiding();
+    }
+
+    if (hudRidingCheckTimer !== null) {
+        clearInterval(hudRidingCheckTimer);
+    }
+    hudRidingCheckTimer = setInterval(() => {
+        if (!assistPiPWindow || assistPiPWindow.closed) {
+            clearInterval(hudRidingCheckTimer);
+            hudRidingCheckTimer = null;
+            return;
+        }
+        if (Date.now() - lastDriverAssistAt > HUD_STALE_MS) {
+            setHUDNotRiding();
+        }
+    }, 2000);
+
     const closeHandler = () => {
+        if (hudRidingCheckTimer !== null) {
+            clearInterval(hudRidingCheckTimer);
+            hudRidingCheckTimer = null;
+        }
         assistPiPWindow = null;
     };
     assistPiPWindow.addEventListener("pagehide", closeHandler);
     assistPiPWindow.addEventListener("unload", closeHandler);
 }
 
-function updateHUD(data) {
-    if (!assistPiPWindow) return;
+function setHUDNotRiding() {
+    if (!assistPiPWindow || assistPiPWindow.closed) return;
     const doc = assistPiPWindow.document;
+    const notRidingEl = doc.getElementById('hud-not-riding');
+    const dataRowsEl = doc.getElementById('hud-data-rows');
+    if (notRidingEl) notRidingEl.style.display = 'block';
+    if (dataRowsEl) dataRowsEl.style.display = 'none';
+}
+
+function updateHUD(data) {
+    lastDriverAssistAt = Date.now();
+    lastDriverAssistData = data;
+    if (!assistPiPWindow || assistPiPWindow.closed) return;
+    const doc = assistPiPWindow.document;
+    const notRidingEl = doc.getElementById('hud-not-riding');
+    const dataRowsEl = doc.getElementById('hud-data-rows');
+    if (notRidingEl) notRidingEl.style.display = 'none';
+    if (dataRowsEl) dataRowsEl.style.display = 'block';
     if (doc.getElementById('hud-speed')) {
         doc.getElementById('hud-speed').textContent = `${Math.round(data.speed || 0)} km/h`;
         doc.getElementById('hud-notch').textContent = data.notch || 'N';

@@ -1251,6 +1251,14 @@ body {
     font-weight: 700;
 }
 
+.hud-not-riding {
+    color: #ff4d4f;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    padding: 36px 8px;
+}
+
 /* Train detail dialog */
 .train-detail-backdrop {
     position: fixed;
